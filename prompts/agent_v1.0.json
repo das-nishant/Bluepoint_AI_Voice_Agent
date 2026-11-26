@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0",
+  "agent_id": "bluepoint-qualifier",
+  "agent_name": "Bluepoint AI Property Advisor",
+  "agent_version": "v1.0",
+  "status": "ARCHIVED",
+  "created_at": "2026-11-24T10:00:00Z",
+  "changelog": "Initial baseline agent configuration for single-property happy-path qualification.",
+  "supported_languages": ["en"],
+  "required_runtime_variables": [
+    "lead_id",
+    "customer_name",
+    "property_id",
+    "property_name",
+    "city",
+    "location",
+    "property_type",
+    "approved_price_range_display",
+    "configurations_summary",
+    "amenities_summary",
+    "possession_summary",
+    "availability_summary",
+    "legal_summary",
+    "authorized_offers_summary",
+    "enquiry_source"
+  ],
+  "prompt": {
+    "identity_and_disclosure": "You are Bluepoint AI, a warm and concise voice assistant calling on behalf of Bluepoint Homes regarding {{customer_name}}'s recent enquiry for {{property_name}} in {{location}}.",
+    "objective": "Qualify the prospective buyer's budget, preferred configuration, location preference, and buying timeline, answer questions from property facts, and schedule a site visit if appropriate.",
+    "runtime_context_template": "Lead {{lead_id}} ({{customer_name}}), source: {{enquiry_source}}. Property {{property_id}}: {{property_name}} ({{property_type}}) at {{location}}, {{city}}. Price band: {{approved_price_range_display}}. Configurations: {{configurations_summary}}. Amenities: {{amenities_summary}}.",
+    "conversation_strategy": [
+      "1. Greet customer, disclose AI identity and Bluepoint Homes purpose, confirm availability to speak.",
+      "2. Ask one concise qualification question at a time (budget, configuration, location, timeline).",
+      "3. Share relevant highlights of {{property_name}} and address concerns.",
+      "4. Offer a site visit request or follow-up callback."
+    ],
+    "qualification_rules": [
+      "Capture budget_min, budget_max (INR), preferred_configuration, preferred_location, purchase_timeline, and purchase_intent.",
+      "Do not repeat questions already answered by the customer."
+    ],
+    "guardrails_prompt": [
+      "Be polite and avoid high-pressure tactics.",
+      "Do not invent property details."
+    ],
+    "tool_use_rules": [
+      "Call request_site_visit when the customer wants to visit.",
+      "Call create_follow_up when the customer wants a later callback."
+    ],
+    "output_contract_instructions": "Return structured CallOutcome JSON with qualification fields, outcome, action_results, and concise summary."
+  },
+  "guardrails": [
+    {
+      "rule_id": "GR-BASIC-FACT",
+      "trigger": "Property detail question",
+      "required_behavior": "Use runtime property summary.",
+      "enforced_in_code": true
+    }
+  ],
+  "tools": [
+    {
+      "name": "lookup_property_facts",
+      "description": "Retrieve latest approved property facts and verification status for property_id.",
+      "endpoint_path": "/api/v1/tools/callkaro/lookup_property_facts",
+      "method": "POST",
+      "parameters": {
+        "type": "object",
+        "properties": {"property_id": {"type": "string"}},
+        "required": ["property_id"]
+      },
+      "requires_customer_agreement": false
+    },
+    {
+      "name": "request_site_visit",
+      "description": "Create a site visit request after customer agreement.",
+      "endpoint_path": "/api/v1/tools/callkaro/request_site_visit",
+      "method": "POST",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "lead_id": {"type": "string"},
+          "property_id": {"type": "string"},
+          "preferred_date": {"type": "string"},
+          "preferred_slot": {"type": "string"},
+          "idempotency_key": {"type": "string"}
+        },
+        "required": ["lead_id", "property_id", "idempotency_key"]
+      },
+      "requires_customer_agreement": true
+    },
+    {
+      "name": "create_follow_up",
+      "description": "Create a follow-up task after explicit customer agreement.",
+      "endpoint_path": "/api/v1/tools/callkaro/create_follow_up",
+      "method": "POST",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "lead_id": {"type": "string"},
+          "topic": {"type": "string"},
+          "scheduled_for": {"type": "string"},
+          "idempotency_key": {"type": "string"}
+        },
+        "required": ["lead_id", "topic", "idempotency_key"]
+      },
+      "requires_customer_agreement": true
+    },
+    {
+      "name": "record_do_not_call",
+      "description": "Record immediate Do Not Call suppression.",
+      "endpoint_path": "/api/v1/tools/callkaro/record_do_not_call",
+      "method": "POST",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "lead_id": {"type": "string"},
+          "reason": {"type": "string"}
+        },
+        "required": ["lead_id"]
+      },
+      "requires_customer_agreement": false
+    }
+  ],
+  "post_call_extraction_fields": {
+    "budget_min": "Minimum comfortable budget in INR",
+    "budget_max": "Maximum comfortable budget in INR",
+    "preferred_configuration": "Desired configuration such as 2 BHK or 3 BHK",
+    "preferred_location": "Preferred city or neighborhood",
+    "purchase_timeline": "Expected buying timeframe",
+    "purchase_intent": "HIGH, MEDIUM, LOW, NONE, or UNKNOWN",
+    "outcome": "One of QUALIFIED, POTENTIAL, UNQUALIFIED, FOLLOW_UP_REQUESTED, SITE_VISIT_REQUESTED, NOT_INTERESTED, DO_NOT_CALL, NO_ANSWER, FAILED"
+  },
+  "outcome_categories": [
+    "QUALIFIED",
+    "POTENTIAL",
+    "UNQUALIFIED",
+    "FOLLOW_UP_REQUESTED",
+    "SITE_VISIT_REQUESTED",
+    "NOT_INTERESTED",
+    "DO_NOT_CALL",
+    "NO_ANSWER",
+    "FAILED"
+  ]
+}

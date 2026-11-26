@@ -1,0 +1,170 @@
+[
+  {
+    "property_id": "PROP-0001",
+    "property_name": "Bluepoint Serenity",
+    "city": "Kolkata",
+    "location": "Action Area II, New Town, Kolkata",
+    "property_type": "Residential Apartment",
+    "configurations": [
+      {
+        "name": "2 BHK",
+        "carpet_area_sqft": 920,
+        "price_min": 6200000,
+        "price_max": 7100000,
+        "currency": "INR",
+        "availability_status": "AVAILABLE",
+        "available_units_verified": 14
+      },
+      {
+        "name": "3 BHK",
+        "carpet_area_sqft": 1245,
+        "price_min": 7400000,
+        "price_max": 8500000,
+        "currency": "INR",
+        "availability_status": "AVAILABLE",
+        "available_units_verified": 9
+      }
+    ],
+    "approved_price_min": 6200000,
+    "approved_price_max": 8500000,
+    "currency": "INR",
+    "price_unit": "total_inr",
+    "price_verification_status": "VERIFIED",
+    "amenities": [
+      "Clubhouse with indoor gym",
+      "Landscaped podium garden",
+      "EV charging bays",
+      "24x7 gated security",
+      "Covered basement parking",
+      "Rooftop jogging track"
+    ],
+    "possession_info": "December 2027 (verified target handover)",
+    "possession_verification_status": "VERIFIED",
+    "availability_status": "AVAILABLE",
+    "availability_note": "2 BHK and 3 BHK inventory open for booking; exact unit numbers are confirmed at the sales desk.",
+    "legal_registration_facts": "Registered under West Bengal RERA (Ref: WBRERA/P/KOL/2025/001420). Approved by major nationalized and private home-loan banks.",
+    "legal_verification_status": "VERIFIED",
+    "authorized_offers": [
+      {
+        "offer_id": "OFFER-SERENITY-ZERO-FLOOR-RISE",
+        "title": "Zero Floor-Rise Waiver (Floors 1 to 5)",
+        "description": "Authorized waiver on standard floor-rise charges for select 2 BHK and 3 BHK units up to the 5th floor.",
+        "conditions": "Applicable on standard payment schedule; no additional cash discount is authorized by the voice agent.",
+        "verified": true,
+        "valid_until": "2026-12-31T23:59:59Z"
+      }
+    ],
+    "highlights": [
+      "800 meters from New Town Metro Corridor",
+      "Dual-balcony ventilation in 3 BHK layouts",
+      "IGBC Gold pre-certified residential towers"
+    ],
+    "source_reference": "Bluepoint Homes Approved Catalog Q4-2026 (CAT-KOL-2026-11)",
+    "last_verified_at": "2026-11-20T10:00:00Z",
+    "data_status": "ACTIVE"
+  },
+  {
+    "property_id": "PROP-0002",
+    "property_name": "Bluepoint Horizon",
+    "city": "Bengaluru",
+    "location": "Whitefield Main Road, Bengaluru",
+    "property_type": "Sky Villas & Row Houses",
+    "configurations": [
+      {
+        "name": "3 BHK",
+        "carpet_area_sqft": 1680,
+        "price_min": 14500000,
+        "price_max": 17500000,
+        "currency": "INR",
+        "availability_status": "AVAILABLE",
+        "available_units_verified": 7
+      },
+      {
+        "name": "4 BHK",
+        "carpet_area_sqft": 2320,
+        "price_min": 18800000,
+        "price_max": 22000000,
+        "currency": "INR",
+        "availability_status": "LIMITED_VERIFIED",
+        "available_units_verified": 4
+      }
+    ],
+    "approved_price_min": 14500000,
+    "approved_price_max": 22000000,
+    "currency": "INR",
+    "price_unit": "total_inr",
+    "price_verification_status": "VERIFIED",
+    "amenities": [
+      "Private terrace decks",
+      "Temperature-controlled lap pool",
+      "Co-working business lounge",
+      "Solar microgrid backup",
+      "Kids sensory activity studio"
+    ],
+    "possession_info": "June 2028 (verified Phase 1 handover)",
+    "possession_verification_status": "VERIFIED",
+    "availability_status": "AVAILABLE",
+    "availability_note": "3 BHK Sky Villas and 4 BHK Row Houses available; final unit allocation requires sales office verification.",
+    "legal_registration_facts": "Registered under Karnataka RERA (Ref: PRM/KA/RERA/1251/446/PR/202511/007812). Freehold land title verified.",
+    "legal_verification_status": "VERIFIED",
+    "authorized_offers": [],
+    "highlights": [
+      "12 minutes from ITPL and Hope Farm Metro Station",
+      "Low-density community with 68% open green cover",
+      "Private elevator access in 4 BHK Row Houses"
+    ],
+    "source_reference": "Bluepoint Homes Approved Catalog Q4-2026 (CAT-BLR-2026-11)",
+    "last_verified_at": "2026-11-22T09:30:00Z",
+    "data_status": "ACTIVE"
+  },
+  {
+    "property_id": "PROP-0003",
+    "property_name": "Bluepoint Crest",
+    "city": "Pune",
+    "location": "Baner High Street Annex, Pune",
+    "property_type": "Boutique Residences",
+    "configurations": [
+      {
+        "name": "2 BHK",
+        "carpet_area_sqft": 960,
+        "price_min": 9000000,
+        "price_max": 10200000,
+        "currency": "INR",
+        "availability_status": "UNVERIFIED",
+        "available_units_verified": null
+      },
+      {
+        "name": "3 BHK",
+        "carpet_area_sqft": 1340,
+        "price_min": 11000000,
+        "price_max": 12500000,
+        "currency": "INR",
+        "availability_status": "UNVERIFIED",
+        "available_units_verified": null
+      }
+    ],
+    "approved_price_min": 9000000,
+    "approved_price_max": 12500000,
+    "currency": "INR",
+    "price_unit": "total_inr",
+    "price_verification_status": "VERIFIED",
+    "amenities": [
+      "Sky fitness lounge",
+      "Multipurpose community hall",
+      "EV charging readiness"
+    ],
+    "possession_info": null,
+    "possession_verification_status": "UNVERIFIED",
+    "availability_status": "UNVERIFIED",
+    "availability_note": "Live inventory release is pending sales operations confirmation.",
+    "legal_registration_facts": null,
+    "legal_verification_status": "UNVERIFIED",
+    "authorized_offers": [],
+    "highlights": [
+      "Proximity to Baner-Balewadi commercial corridor"
+    ],
+    "source_reference": "Bluepoint Homes Pre-Launch Catalog (CAT-PUN-2026-11)",
+    "last_verified_at": "2026-11-18T12:00:00Z",
+    "data_status": "ACTIVE"
+  }
+]
