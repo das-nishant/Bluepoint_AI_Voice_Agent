@@ -36,3 +36,15 @@ Preserving meaningful versions and retesting failure modes per PRD Sections 12.2
 - **Retest Results**:
   - Full 10-scenario suite (`TC-01`..`TC-10`): **10 / 10 PASSED (100%)**.
   - Regression test on `v1.0` vs `v1.2` verifies `v1.2` eliminates `DEF-03` privacy leakage while keeping `TC-01`..`TC-10` green.
+
+---
+
+## Live CallKaro Cloud Deployment & Validation (`exports/callkaro_agent_package_v1.2.json`)
+- **Agent Identity**: `Bluepoint AI Property Advisor` (ID: `6b0d96585622592dff59ecc3`, Version `v1`)
+- **Schema Validation Iteration**:
+  - Initial export package resolved missing top-level agent fields.
+  - Resolved CallKaro Zod version schema constraints: converted single-string instructions/guardrails/rebuttals to typed arrays, configured multilingual `speakfirst` objects, set `systempromptType: 1`, enabled `formatToNumberAsIndian: true`, and added `caching_strategy` / `noise_cancellation_strategy`.
+- **Live Call Testing Proof**:
+  - **Call 1 (Success Execution)**: 2m 34.68s duration, `Converted` status, 1.37s latency. Verified Kolkata property discovery, budget qualification, and idempotent site-visit request.
+  - **Call 2 (Failure Mode Execution)**: 1m 41.13s duration, `Completed` status, 0.69s latency. Verified anti-discount pushback refusal, RERA price floor adherence, and instant DNC suppression handling.
+

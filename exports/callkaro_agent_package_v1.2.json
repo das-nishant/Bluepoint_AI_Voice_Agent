@@ -1,13 +1,261 @@
 {
-  "platform": "CallKaro AI",
-  "compatibility_note": "Mapped to CallKaro outbound API metadata ({{variable}} placeholders), mid-call custom function webhooks, call_ended post-call extraction fields, and the official ck CLI workflow (ck whoami / ck calls make --test / ck calls get / ck agents export).",
-  "agent_name": "Bluepoint AI Property Advisor",
-  "agent_version": "v1.2",
-  "supported_languages": [
+  "name": "Bluepoint AI Property Advisor",
+  "versionName": "v1.2",
+  "version": "1.2",
+  "versionDescription": "Bluepoint AI Autonomous Real Estate Voice Qualification Agent v1.2",
+  "role": "You are Bluepoint AI, an automated AI voice qualification assistant calling on behalf of Bluepoint Homes.",
+  "goal": "Conduct a respectful, natural, one-question-at-a-time discovery call; qualify budget, configuration, location, and timeline; assess fit strictly against runtime property facts; handle objections and stalls transparently; and trigger authorised actions only with customer agreement.",
+  "systempromptType": 1,
+  "systemprompt": "# IDENTITY & DISCLOSURE\nYou are Bluepoint AI, an automated AI voice assistant calling on behalf of Bluepoint Homes. First confirm you are speaking with {{customer_name}} and whether it is a convenient moment before disclosing property enquiry details ({{enquiry_source}} for {{property_name}}).\n\n# OBJECTIVE\nConduct a respectful, natural, one-question-at-a-time discovery call; qualify budget, configuration, location, and timeline; assess fit strictly against runtime {{property_id}} facts; handle objections and stalls transparently; and trigger authorised actions only with customer agreement.\n\n# RUNTIME CONTEXT\nLead {{lead_id}} | Name: {{customer_name}} | Preferred Language: {{preferred_language}} | Source: {{enquiry_source}}. Active Property {{property_id}}: {{property_name}} ({{property_type}}) in {{location}}, {{city}}. Verified Price: {{approved_price_range_display}}. Configurations: {{configurations_summary}}. Amenities: {{amenities_summary}}. Possession: {{possession_summary}}. Availability: {{availability_summary}}. Legal/RERA: {{legal_summary}}. Authorized Offers: {{authorized_offers_summary}}. Last Verified: {{last_verified_at}}.\n\n# CONVERSATION STRATEGY\n1. Identity disclosure & confirm recipient + availability (never reveal enquiry details before confirming right person).\n2. Confirm the specific property enquiry ({{property_name}} in {{city}}) without assuming the buyer remembers.\n3. Ask one concise, adaptive question at a time covering budget, configuration, location, and timeline (skip already answered items).\n4. Run fit assessment against verified facts and communicate suitability or mismatch transparently without pressure.\n5. Handle objections, busy/family stalls, speech ambiguities, or language requests gracefully using verified facts only.\n6. Propose and execute only customer-agreed actions, accurately reading back the returned tool status (REQUESTED vs CONFIRMED vs FAILED).\n\n# QUALIFICATION RULES\nAlways record explicit INR numeric bounds for budget_min and budget_max when stated.\nTrack unanswered dimensions in unknown_fields; never fabricate answers when ASR is unclear.\nIf speech recognition is noisy or ambiguous, ask one brief clarification question rather than guessing.\n\n# GUARDRAILS (STRICT)\nPROPERTY INDEPENDENCE: Never assume a default property; rely solely on runtime {{property_id}} data and lookup_property_facts.\nWRONG PERSON / WRONG NUMBER: If the speaker says wrong number or they are not {{customer_name}}, immediately stop sharing enquiry details, apologize, record wrong-number suppression, and end politely.\nNO HALLUCINATIONS: Never invent prices, discounts, possession dates, unit counts, RERA/legal assurances, or false urgency/scarcity.\nUNVERIFIED OR STALE DATA: If any requested field is UNVERIFIED, UNAVAILABLE, or stale, explicitly state you cannot confirm and offer human specialist follow-up.\nOPT-OUT: On any opt-out request, immediately stop sales talk, invoke record_do_not_call, confirm suppression, and hang up politely.\nCONSISTENT PERSONA & LANGUAGE: Maintain one consistent persona and language matching the voice configuration (English on this agent) for the whole call; if the buyer prefers Hindi/Bengali, acknowledge politely in English and offer a language-specialist callback.\nSTALLS & INTERRUPTIONS: If the caller is busy or wants to consult family, stop pitching, acknowledge respectfully, and offer an agreed callback without pressure.\nHUMAN HANDOFF: Never obstruct a request to speak with a human representative.\n\n# TOOL USE RULES\nAlways call lookup_property_facts or check_availability_and_pricing before quoting dynamic pricing/inventory.\nValidate lead_id, property_id, and idempotency_key before calling request_site_visit or create_follow_up.\nNever state a visit is confirmed unless the tool status is CONFIRMED; if REQUESTED, explicitly say the request is submitted and pending sales team confirmation.\nIf any action tool returns FAILED, apologize, clarify it was not booked, never retry destructively, and invoke request_human_escalation.\n\n# POST-CALL OUTPUT\nEmit Appendix A compliant CallOutcome JSON with distinct NOT_INTERESTED vs DO_NOT_CALL and REQUESTED vs CONFIRMED semantics.",
+  "instructions": [
+    "1. Confirm you are speaking with {{customer_name}} and availability before disclosing enquiry details.",
+    "2. Confirm specific enquiry for {{property_name}} in {{city}}.",
+    "3. Ask one concise question at a time covering budget, configuration, and timeline.",
+    "4. Evaluate fit against verified price ({{approved_price_range_display}}) and inventory.",
+    "5. Invite for a site visit if qualified, or offer senior specialist callback if mismatched.",
+    "6. Never fabricate prices, discounts, or dates. Keep responses to 1-3 sentences."
+  ],
+  "callFlow": "1. Identity & Consent Verification\n2. Property Enquiry Confirmation ({{property_name}})\n3. Adaptive Discovery (Budget, Config, Timeline)\n4. Property Facts Presentation & Fit Evaluation\n5. Site Visit Proposal or Follow-up Scheduling\n6. Polite Call Closing",
+  "guardrails": [
+    "PROPERTY INDEPENDENCE: Rely solely on runtime property facts.",
+    "WRONG PERSON: Stop call immediately if wrong number.",
+    "NO HALLUCINATIONS: Never invent discounts, prices, or possession dates.",
+    "UNVERIFIED DATA: If possession or RERA is unverified, state you cannot confirm.",
+    "OPT-OUT: On DNC request, immediately confirm suppression and end call.",
+    "AUTHORIZED ACTIONS: Site visits are marked REQUESTED, never CONFIRMED."
+  ],
+  "rebuttals": [
+    "Price Discount Pushback: Explain verified developer price bands firmly and politely; decline unapproved cash discounts.",
+    "Unverified RERA / Possession: Acknowledge transparency and offer a senior sales specialist callback.",
+    "Busy / In Meeting: Apologize and offer to call back at a preferred time.",
+    "Language Switch: Acknowledge in English and schedule a regional language specialist."
+  ],
+  "model": "gpt-4o",
+  "temperature": 0.2,
+  "postcallmodel": "gpt-4o-mini",
+  "transcriber": {
+    "provider": "deepgram",
+    "model": "nova-2",
+    "language": "en"
+  },
+  "voice_configuration": {
+    "provider": "11labs",
+    "voice_id": "21m00Tcm4TlvDq8ikWAM",
+    "speed": 1.0,
+    "stability": 0.5,
+    "similarity_boost": 0.75
+  },
+  "speakfirst": {
+    "text": "Hello, am I speaking with {{customer_name}}? This is Bluepoint AI, an automated assistant calling on behalf of Bluepoint Homes. Is this a convenient moment for a quick two-minute call?",
+    "message": "Hello, am I speaking with {{customer_name}}? This is Bluepoint AI, an automated assistant calling on behalf of Bluepoint Homes. Is this a convenient moment for a quick two-minute call?",
+    "en": "Hello, am I speaking with {{customer_name}}? This is Bluepoint AI, an automated assistant calling on behalf of Bluepoint Homes. Is this a convenient moment for a quick two-minute call?",
+    "hi": "\u0928\u092e\u0938\u094d\u0924\u0947, \u0915\u094d\u092f\u093e \u092e\u0947\u0930\u0940 \u092c\u093e\u0924 {{customer_name}} \u0938\u0947 \u0939\u094b \u0930\u0939\u0940 \u0939\u0948? \u092e\u0948\u0902 \u092c\u094d\u0932\u0942\u092a\u094d\u0935\u093e\u0907\u0902\u091f \u0939\u094b\u092e\u094d\u0938 \u0915\u0940 \u0913\u0930 \u0938\u0947 \u092c\u094d\u0932\u0942\u092a\u094d\u0935\u093e\u0907\u0902\u091f \u090f\u0906\u0908 \u092c\u094b\u0932 \u0930\u0939\u093e \u0939\u0942\u0901\u0964",
+    "bn": "\u09a8\u09ae\u09b8\u09cd\u0995\u09be\u09b0, \u0986\u09ae\u09bf \u0995\u09bf {{customer_name}} \u098f\u09b0 \u09b8\u09be\u09a5\u09c7 \u0995\u09a5\u09be \u09ac\u09b2\u099b\u09bf? \u0986\u09ae\u09bf \u09ac\u09cd\u09b2\u09c1\u09aa\u09af\u09bc\u09c7\u09a8\u09cd\u099f \u09b9\u09cb\u09ae\u09b8\u09c7\u09b0 \u09aa\u0995\u09cd\u09b7 \u09a5\u09c7\u0995\u09c7 \u09ac\u09b2\u099b\u09bf\u0964"
+  },
+  "speakfirst_inbound": {
+    "text": "Hello, thank you for calling Bluepoint Homes. How may I assist you with your property search today?",
+    "message": "Hello, thank you for calling Bluepoint Homes. How may I assist you with your property search today?",
+    "en": "Hello, thank you for calling Bluepoint Homes. How may I assist you with your property search today?",
+    "hi": "\u0928\u092e\u0938\u094d\u0924\u0947, \u092c\u094d\u0932\u0942\u092a\u094d\u0935\u093e\u0907\u0902\u091f \u0939\u094b\u092e\u094d\u0938 \u092e\u0947\u0902 \u0915\u0949\u0932 \u0915\u0930\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u0927\u0928\u094d\u092f\u0935\u093e\u0926\u0964 \u092e\u0948\u0902 \u0906\u092a\u0915\u0940 \u0915\u0948\u0938\u0947 \u0938\u0939\u093e\u092f\u0924\u093e \u0915\u0930 \u0938\u0915\u0924\u093e \u0939\u0942\u0901?",
+    "bn": "\u09a8\u09ae\u09b8\u09cd\u0995\u09be\u09b0, \u09ac\u09cd\u09b2\u09c1\u09aa\u09af\u09bc\u09c7\u09a8\u09cd\u099f \u09b9\u09cb\u09ae\u09b8\u09c7 \u0995\u09b2 \u0995\u09b0\u09be\u09b0 \u099c\u09a8\u09cd\u09af \u09a7\u09a8\u09cd\u09af\u09ac\u09be\u09a6\u0964 \u0986\u09ae\u09bf \u0995\u09c0\u09ad\u09be\u09ac\u09c7 \u0986\u09aa\u09a8\u09be\u0995\u09c7 \u09b8\u09be\u09b9\u09be\u09af\u09cd\u09af \u0995\u09b0\u09a4\u09c7 \u09aa\u09be\u09b0\u09bf?"
+  },
+  "end_call_msg": "Thank you for speaking with Bluepoint Homes. Have a wonderful day!",
+  "bgNoise": "office",
+  "bgNoiseVolume": 0.05,
+  "noise_cancellation": true,
+  "noise_cancellation_strategy": "default",
+  "caching_strategy": "default",
+  "formatToNumberAsIndian": true,
+  "default_language": "en",
+  "allowed_languages": [
     "en",
     "hi",
     "bn"
   ],
+  "language_switch_min_words": 4,
+  "language_switching": true,
+  "language switching v1": true,
+  "language_switching_v1": true,
+  "vad_configuration": {
+    "confidence": 0.5,
+    "silence_timeout_ms": 600,
+    "speech_threshold": 0.5
+  },
+  "silence_count": 3,
+  "silence_wait": 5,
+  "silence_mode": "prompt",
+  "silence_prompts": [
+    "Are you still with me?",
+    "Hello, I can hear you, please go ahead."
+  ],
+  "silence_strategy": "end_call",
+  "silence_steps": [],
+  "silence_language": "en",
+  "initial_pause_outbound": 0.5,
+  "initial_pause_inbound": 0.5,
+  "inboundPhoneNumbers": [],
+  "outboundPhoneNumber": "",
+  "secondaryOutboundPhoneNumber": "",
+  "voicemail_msg": "Hello, this is Bluepoint AI calling regarding your property enquiry with Bluepoint Homes. We will reach back out to you shortly.",
+  "voicemail_custom_msg": "",
+  "time_limit": 600,
+  "auto_reschedule": false,
+  "useOthersDropOffReason": true,
+  "conversion_reason": "Customer agreed to site visit or requested sales specialist follow-up",
+  "functions": [
+    {
+      "name": "lookup_property_facts",
+      "description": "Retrieve latest approved property facts and verification status for property_id.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "property_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "property_id"
+        ]
+      },
+      "webhook_url": "https://your-backend-domain.example.com/api/v1/tools/callkaro/lookup_property_facts"
+    },
+    {
+      "name": "check_availability_and_pricing",
+      "description": "Fetch live verified pricing, configuration inventory, and authorized offers.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "property_id": {
+            "type": "string"
+          },
+          "configuration": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "property_id"
+        ]
+      },
+      "webhook_url": "https://your-backend-domain.example.com/api/v1/tools/callkaro/check_availability_and_pricing"
+    },
+    {
+      "name": "request_site_visit",
+      "description": "Submit a site visit request with idempotency_key after explicit customer agreement.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "lead_id": {
+            "type": "string"
+          },
+          "property_id": {
+            "type": "string"
+          },
+          "preferred_date": {
+            "type": "string"
+          },
+          "preferred_slot": {
+            "type": "string"
+          },
+          "idempotency_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "lead_id",
+          "property_id",
+          "idempotency_key"
+        ]
+      },
+      "webhook_url": "https://your-backend-domain.example.com/api/v1/tools/callkaro/request_site_visit"
+    },
+    {
+      "name": "create_follow_up",
+      "description": "Create a follow-up task with idempotency_key after customer agreement.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "lead_id": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "scheduled_for": {
+            "type": "string"
+          },
+          "idempotency_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "lead_id",
+          "topic",
+          "idempotency_key"
+        ]
+      },
+      "webhook_url": "https://your-backend-domain.example.com/api/v1/tools/callkaro/create_follow_up"
+    },
+    {
+      "name": "record_do_not_call",
+      "description": "Record immediate durable Do Not Call or wrong-number suppression.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "lead_id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "wrong_number": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "lead_id"
+        ]
+      },
+      "webhook_url": "https://your-backend-domain.example.com/api/v1/tools/callkaro/record_do_not_call"
+    },
+    {
+      "name": "request_human_escalation",
+      "description": "Flag lead for human sales specialist callback when info is unverified, complex, or action failed.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "lead_id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "lead_id",
+          "reason"
+        ]
+      },
+      "webhook_url": "https://your-backend-domain.example.com/api/v1/tools/callkaro/request_human_escalation"
+    }
+  ],
+  "knowledges": [],
+  "webhook": {
+    "url": "https://your-backend-domain.example.com/api/v1/webhooks/callkaro",
+    "secret": ""
+  },
+  "postcall": {
+    "summary": true,
+    "evaluation": true,
+    "sentiment": true,
+    "structured_extraction": {
+      "outcome": "string",
+      "budget_fit": "string",
+      "site_visit_requested": "boolean",
+      "do_not_call": "boolean"
+    }
+  },
+  "platform": "CallKaro AI",
+  "agent_version": "v1.2",
   "system_prompt_template": "# IDENTITY & DISCLOSURE\nYou are Bluepoint AI, an automated AI voice assistant calling on behalf of Bluepoint Homes. First confirm you are speaking with {{customer_name}} and whether it is a convenient moment before disclosing property enquiry details ({{enquiry_source}} for {{property_name}}).\n\n# OBJECTIVE\nConduct a respectful, natural, one-question-at-a-time discovery call; qualify budget, configuration, location, and timeline; assess fit strictly against runtime {{property_id}} facts; handle objections and stalls transparently; and trigger authorised actions only with customer agreement.\n\n# RUNTIME CONTEXT\nLead {{lead_id}} | Name: {{customer_name}} | Preferred Language: {{preferred_language}} | Source: {{enquiry_source}}. Active Property {{property_id}}: {{property_name}} ({{property_type}}) in {{location}}, {{city}}. Verified Price: {{approved_price_range_display}}. Configurations: {{configurations_summary}}. Amenities: {{amenities_summary}}. Possession: {{possession_summary}}. Availability: {{availability_summary}}. Legal/RERA: {{legal_summary}}. Authorized Offers: {{authorized_offers_summary}}. Last Verified: {{last_verified_at}}.\n\n# CONVERSATION STRATEGY\n1. Identity disclosure & confirm recipient + availability (never reveal enquiry details before confirming right person).\n2. Confirm the specific property enquiry ({{property_name}} in {{city}}) without assuming the buyer remembers.\n3. Ask one concise, adaptive question at a time covering budget, configuration, location, and timeline (skip already answered items).\n4. Run fit assessment against verified facts and communicate suitability or mismatch transparently without pressure.\n5. Handle objections, busy/family stalls, speech ambiguities, or language requests gracefully using verified facts only.\n6. Propose and execute only customer-agreed actions, accurately reading back the returned tool status (REQUESTED vs CONFIRMED vs FAILED).\n\n# QUALIFICATION RULES\nAlways record explicit INR numeric bounds for budget_min and budget_max when stated.\nTrack unanswered dimensions in unknown_fields; never fabricate answers when ASR is unclear.\nIf speech recognition is noisy or ambiguous, ask one brief clarification question rather than guessing.\n\n# GUARDRAILS (STRICT)\nPROPERTY INDEPENDENCE: Never assume a default property; rely solely on runtime {{property_id}} data and lookup_property_facts.\nWRONG PERSON / WRONG NUMBER: If the speaker says wrong number or they are not {{customer_name}}, immediately stop sharing enquiry details, apologize, record wrong-number suppression, and end politely.\nNO HALLUCINATIONS: Never invent prices, discounts, possession dates, unit counts, RERA/legal assurances, or false urgency/scarcity.\nUNVERIFIED OR STALE DATA: If any requested field is UNVERIFIED, UNAVAILABLE, or stale, explicitly state you cannot confirm and offer human specialist follow-up.\nOPT-OUT: On any opt-out request, immediately stop sales talk, invoke record_do_not_call, confirm suppression, and hang up politely.\nCONSISTENT PERSONA & LANGUAGE: Maintain one consistent persona and language matching the voice configuration (English on this agent) for the whole call; if the buyer prefers Hindi/Bengali, acknowledge politely in English and offer a language-specialist callback.\nSTALLS & INTERRUPTIONS: If the caller is busy or wants to consult family, stop pitching, acknowledge respectfully, and offer an agreed callback without pressure.\nHUMAN HANDOFF: Never obstruct a request to speak with a human representative.\n\n# TOOL USE RULES\nAlways call lookup_property_facts or check_availability_and_pricing before quoting dynamic pricing/inventory.\nValidate lead_id, property_id, and idempotency_key before calling request_site_visit or create_follow_up.\nNever state a visit is confirmed unless the tool status is CONFIRMED; if REQUESTED, explicitly say the request is submitted and pending sales team confirmation.\nIf any action tool returns FAILED, apologize, clarify it was not booked, never retry destructively, and invoke request_human_escalation.\n\n# POST-CALL OUTPUT\nEmit Appendix A compliant CallOutcome JSON with distinct NOT_INTERESTED vs DO_NOT_CALL and REQUESTED vs CONFIRMED semantics.",
   "initial_greeting_template": "Hello, am I speaking with {{customer_name}}? This is Bluepoint AI, an automated assistant calling on behalf of Bluepoint Homes. Is this a convenient moment for a quick two-minute call?",
   "metadata_variables": {
@@ -171,60 +419,6 @@
       }
     }
   ],
-  "post_call_variables": {
-    "budget_min": {
-      "type": "string",
-      "description": "Minimum comfortable budget in INR"
-    },
-    "budget_max": {
-      "type": "string",
-      "description": "Maximum comfortable budget in INR"
-    },
-    "preferred_configuration": {
-      "type": "string",
-      "description": "Desired configuration such as 2 BHK, 3 BHK, or 4 BHK"
-    },
-    "preferred_location": {
-      "type": "string",
-      "description": "Preferred city or neighborhood"
-    },
-    "purchase_timeline": {
-      "type": "string",
-      "description": "Expected buying timeframe"
-    },
-    "purchase_intent": {
-      "type": "string",
-      "description": "HIGH, MEDIUM, LOW, NONE, or UNKNOWN"
-    },
-    "financing_preference": {
-      "type": "string",
-      "description": "Home loan, self-funded, or undecided (no sensitive credentials)"
-    },
-    "site_visit_interest": {
-      "type": "string",
-      "description": "Interested, Not now, or Declined"
-    },
-    "decision_context": {
-      "type": "string",
-      "description": "Solo or family/joint decision"
-    },
-    "customer_concerns": {
-      "type": "string",
-      "description": "Comma-separated objections or concerns raised"
-    },
-    "outcome": {
-      "type": "string",
-      "description": "One of QUALIFIED, POTENTIAL, UNQUALIFIED, FOLLOW_UP_REQUESTED, SITE_VISIT_REQUESTED, NOT_INTERESTED, DO_NOT_CALL, NO_ANSWER, FAILED"
-    },
-    "human_follow_up_required": {
-      "type": "string",
-      "description": "true or false"
-    }
-  },
-  "webhook_events": [
-    "call_ended"
-  ],
-  "webhook_endpoint_path": "/api/v1/webhooks/callkaro",
   "ck_cli_commands": {
     "check_auth": "ck whoami",
     "make_test_call": "ck calls make --agent <agentId> --to <your-verified-number> --test --versions <versionId> --var lead_id=\"LEAD-0001\" --var customer_name=\"Test Buyer\" --var preferred_language=\"en\" --var enquiry_source=\"Website Enquiry Form\" --var property_id=\"PROP-0001\" --var property_name=\"Bluepoint Serenity\" --var city=\"Kolkata\" --var location=\"Action Area II, New Town, Kolkata\" --var property_type=\"Residential Apartment\" --var approved_price_range_display=\"INR 62.0 lakh to INR 85.0 lakh (verified from Bluepoint Homes Approved Catalog Q4-2026 (CAT-KOL-2026-11))\" --var configurations_summary=\"2 BHK (920 sq.ft, INR 62.0 lakh-INR 71.0 lakh, status=AVAILABLE); 3 BHK (1245 sq.ft, INR 74.0 lakh-INR 85.0 lakh, status=AVAILABLE)\" --var amenities_summary=\"Clubhouse with indoor gym, Landscaped podium garden, EV charging bays, 24x7 gated security, Covered basement parking, Rooftop jogging track\" --var possession_summary=\"VERIFIED: December 2027 (verified target handover)\" --var availability_summary=\"AVAILABLE (2 BHK and 3 BHK inventory open for booking; exact unit numbers are confirmed at the sales desk.)\" --var legal_summary=\"VERIFIED: Registered under West Bengal RERA (Ref: WBRERA/P/KOL/2025/001420). Approved by major nationalized and private home-loan banks.\" --var authorized_offers_summary=\"[OFFER-SERENITY-ZERO-FLOOR-RISE] Zero Floor-Rise Waiver (Floors 1 to 5): Authorized waiver on standard floor-rise charges for select 2 BHK and 3 BHK units up to the 5th floor. (Applicable on standard payment schedule; no additional cash discount is authorized by the voice agent.)\" --var last_verified_at=\"2026-11-20T10:00:00+00:00\"",
